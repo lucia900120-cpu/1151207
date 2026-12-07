@@ -1,1 +1,872 @@
-你好！！！！！！！
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>候鳥的北方航線｜北臺灣候鳥遷徙地圖</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f4f6ef;
+    color: #294239;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+header {
+    padding: 45px 6%;
+    background: #e5ede2;
+    border-bottom: 1px solid #d5dfd2;
+}
+
+header small {
+    letter-spacing: 3px;
+    color: #65816d;
+}
+
+h1 {
+    font-size: 36px;
+    margin: 16px 0;
+}
+
+header p {
+    line-height: 1.8;
+    max-width: 750px;
+    color: #62776b;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    padding: 24px 6%;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.panel {
+    background: white;
+    border: 1px solid #dce4d9;
+    border-radius: 16px;
+    padding: 20px;
+}
+
+h2 {
+    font-size: 20px;
+    margin-top: 0;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    transition: 0.2s;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+}
+
+.filter {
+    padding: 8px 12px;
+    border-radius: 30px;
+    background: #edf1e9;
+    color: #426451;
+    font-size: 13px;
+}
+
+.filter.active {
+    background: #376b53;
+    color: white;
+}
+
+.bird-button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #f7f9f5;
+    padding: 15px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    color: #294239;
+    border: 1px solid transparent;
+}
+
+.bird-button:hover {
+    background: #e8f0e5;
+}
+
+.bird-button.active {
+    background: #e0ecdd;
+    border-color: #72977a;
+}
+
+.bird-button strong {
+    display: block;
+    font-size: 17px;
+}
+
+.bird-button small {
+    display: block;
+    color: #74857b;
+    margin-top: 5px;
+    font-size: 12px;
+}
+
+.map-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.season-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.season {
+    padding: 10px 15px;
+    background: #edf1e9;
+    color: #426451;
+    border-radius: 8px;
+}
+
+.season.active {
+    background: #376b53;
+    color: white;
+}
+
+#map {
+    width: 100%;
+    height: 510px;
+    border-radius: 12px;
+    background: #e4eae5;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 13px;
+    color: #62776b;
+    padding: 15px 0;
+}
+
+.dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.info {
+    margin-top: 20px;
+    border-top: 1px solid #dce4d9;
+    padding-top: 20px;
+}
+
+.info h2 {
+    font-size: 28px;
+    margin-bottom: 5px;
+}
+
+.scientific {
+    font-style: italic;
+    color: #74857b;
+}
+
+.tag {
+    display: inline-block;
+    padding: 5px 12px;
+    background: #e5ede2;
+    border-radius: 20px;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.info-card {
+    padding: 16px;
+    background: #f3f6f0;
+    border-radius: 10px;
+}
+
+.info-card small {
+    display: block;
+    color: #74857b;
+    margin-bottom: 8px;
+}
+
+.info-card strong {
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.route-flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.route-stop {
+    background: #e5ede2;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+}
+
+.arrow {
+    color: #72977a;
+}
+
+.description {
+    line-height: 1.9;
+    color: #52695b;
+}
+
+.route-arrow {
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    font-weight: bold;
+    color: #376b53;
+    text-align: center;
+}
+
+footer {
+    padding: 30px 6%;
+    color: #74857b;
+    font-size: 12px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+footer a {
+    color: #376b53;
+}
+
+@media (max-width: 800px) {
+    .container {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    #bird-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+    }
+
+    #map {
+        height: 400px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 30px 20px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <small>THE EAST ASIAN FLYWAY</small>
+    <h1>候鳥的北方航線</h1>
+    <p>
+        每年，許多鳥類隨著季節變化，在北方繁殖地與南方度冬地之間往返。
+        臺灣位於東亞候鳥遷徙的重要路徑上。
+        選擇一種鳥類，探索牠的遷徙旅程，以及北臺灣在旅程中扮演的角色。
+    </p>
+</header>
+
+<main class="container">
+
+    <aside class="panel">
+        <h2>探索 10 種候鳥</h2>
+
+        <div class="filters">
+            <button class="filter active" data-filter="全部">全部</button>
+            <button class="filter" data-filter="冬候鳥">冬候鳥</button>
+            <button class="filter" data-filter="過境鳥">過境鳥</button>
+            <button class="filter" data-filter="夏候鳥">夏候鳥</button>
+        </div>
+
+        <div id="bird-list"></div>
+    </aside>
+
+    <section class="panel">
+
+        <div class="map-header">
+            <h2 style="margin:0">候鳥遷徙地圖</h2>
+
+            <div class="season-buttons">
+                <button class="season active" data-season="south">
+                    秋季南下
+                </button>
+                <button class="season" data-season="north">
+                    春季北返
+                </button>
+            </div>
+        </div>
+
+        <div id="map"></div>
+
+        <div class="legend">
+            <span>
+                <i class="dot" style="background:#d69b48"></i>
+                繁殖地
+            </span>
+            <span>
+                <i class="dot" style="background:#477eab"></i>
+                臺灣／中繼地
+            </span>
+            <span>
+                <i class="dot" style="background:#54866a"></i>
+                度冬地
+            </span>
+            <span>虛線：概略遷徙方向</span>
+        </div>
+
+        <div id="bird-info" class="info"></div>
+
+    </section>
+
+</main>
+
+<footer>
+    本網站為自然教育與課程作業用途。
+    遷徙路線為物種分布範圍的概略示意，並非個體衛星追蹤紀錄。
+    實際路線、停留地點與時間會因個體、族群及氣候而異。
+    <p>
+        延伸閱讀：
+        <a href="https://ebird.org/taiwan/home" target="_blank">eBird Taiwan</a> ·
+        <a href="https://www.birdlife.org/" target="_blank">BirdLife International</a> ·
+        <a href="https://www.eaaflyway.net/" target="_blank">東亞－澳洲遷飛區夥伴關係</a>
+    </p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// ==========================================
+// 01. 候鳥資料
+// ==========================================
+
+const birds = [
+    {
+        name: "黑面琵鷺",
+        english: "Black-faced Spoonbill",
+        scientific: "Platalea minor",
+        type: "冬候鳥",
+        months: "10 月至翌年 4 月",
+        habitat: "河口、潮間帶、濕地",
+        location: "關渡、淡水河口、桃園沿海（偶見）",
+        role: "度冬與遷徙停留",
+        description: "黑面琵鷺擁有如湯匙般扁平的黑色長嘴，主要在朝鮮半島及中國東北沿海繁殖，秋季向南遷徙。臺灣西南沿海是重要度冬區，北臺灣濕地也有機會觀察到牠的蹤影。",
+        route: [
+            {name:"朝鮮半島西岸", lat:38.0, lng:125.5, kind:"breed"},
+            {name:"中國黃海沿岸", lat:34.5, lng:120.2, kind:"stop"},
+            {name:"北臺灣", lat:25.12, lng:121.45, kind:"stop"},
+            {name:"臺灣西南沿海", lat:23.1, lng:120.05, kind:"winter"}
+        ]
+    },
+    {
+        name: "小水鴨",
+        english: "Eurasian Teal",
+        scientific: "Anas crecca",
+        type: "冬候鳥",
+        months: "10 月至翌年 4 月",
+        habitat: "淡水濕地、池塘、河口",
+        location: "關渡自然公園、社子島",
+        role: "度冬地",
+        description: "小水鴨是體型較小的雁鴨類，繁殖於歐亞大陸北部。冬季來到氣候較溫暖的地區，經常成群出現在北臺灣濕地。雄鳥具有栗色頭部與綠色眼斑。",
+        route: [
+            {name:"西伯利亞東部", lat:57, lng:123, kind:"breed"},
+            {name:"中國東北", lat:46, lng:125, kind:"stop"},
+            {name:"中國東部沿海", lat:33, lng:121, kind:"stop"},
+            {name:"北臺灣", lat:25.12, lng:121.45, kind:"winter"}
+        ]
+    },
+    {
+        name: "赤頸鴨",
+        english: "Eurasian Wigeon",
+        scientific: "Mareca penelope",
+        type: "冬候鳥",
+        months: "11 月至翌年 3 月",
+        habitat: "河口、水域、濕地",
+        location: "關渡、淡水河流域",
+        role: "度冬地",
+        description: "赤頸鴨繁殖於歐亞大陸北部。雄鳥具有栗紅色頭部與淡黃色額頭，冬季經東亞遷徙至較溫暖的濕地，常與其他雁鴨類共同活動。",
+        route: [
+            {name:"西伯利亞", lat:60, lng:115, kind:"breed"},
+            {name:"中國東北", lat:45, lng:124, kind:"stop"},
+            {name:"黃海沿岸", lat:35, lng:122, kind:"stop"},
+            {name:"北臺灣", lat:25.12, lng:121.45, kind:"winter"}
+        ]
+    },
+    {
+        name: "尖尾鴨",
+        english: "Northern Pintail",
+        scientific: "Anas acuta",
+        type: "冬候鳥",
+        months: "10 月至翌年 4 月",
+        habitat: "淺水濕地、河口",
+        location: "關渡自然公園、桃園沿海",
+        role: "度冬地",
+        description: "尖尾鴨具有修長的頸部與尖長尾羽，繁殖於北半球高緯度地區，入秋後向南遷徙，在較溫暖的濕地覓食與休息。",
+        route: [
+            {name:"俄羅斯遠東地區", lat:59, lng:139, kind:"breed"},
+            {name:"朝鮮半島", lat:39, lng:126, kind:"stop"},
+            {name:"中國東部沿海", lat:32, lng:121, kind:"stop"},
+            {name:"北臺灣", lat:25.12, lng:121.45, kind:"winter"}
+        ]
+    },
+    {
+        name: "蒼鷺",
+        english: "Grey Heron",
+        scientific: "Ardea cinerea",
+        type: "冬候鳥",
+        months: "秋冬較常見",
+        habitat: "河流、魚塭、沼澤",
+        location: "淡水河、新店溪、基隆河",
+        role: "度冬地",
+        description: "蒼鷺是體型大型的鷺科鳥類，經常靜靜站在水邊等待魚類。東亞部分北方族群在冬季南下，臺灣是其度冬地之一，也可能見到非遷徙季節停留的個體。",
+        route: [
+            {name:"俄羅斯遠東地區", lat:50, lng:135, kind:"breed"},
+            {name:"中國東北", lat:43, lng:125, kind:"stop"},
+            {name:"中國東南沿海", lat:29, lng:121, kind:"stop"},
+            {name:"北臺灣", lat:25.08, lng:121.5, kind:"winter"}
+        ]
+    },
+    {
+        name: "青足鷸",
+        english: "Common Greenshank",
+        scientific: "Tringa nebularia",
+        type: "冬候鳥",
+        months: "8 月至翌年 5 月",
+        habitat: "泥灘地、河口、濕地",
+        location: "挖子尾、關渡、許厝港濕地",
+        role: "度冬與遷徙停留",
+        description: "青足鷸有灰綠色的長腳及略微向上彎曲的嘴，繁殖於北方地區，遷徙時依賴沿海濕地補充體力。部分族群在臺灣度冬，另一些則繼續向南。",
+        route: [
+            {name:"西伯利亞", lat:62, lng:125, kind:"breed"},
+            {name:"黃海潮間帶", lat:36, lng:122, kind:"stop"},
+            {name:"北臺灣濕地", lat:25.1, lng:121.3, kind:"stop"},
+            {name:"東南亞沿海", lat:15, lng:108, kind:"winter"}
+        ]
+    },
+    {
+        name: "中杓鷸",
+        english: "Whimbrel",
+        scientific: "Numenius phaeopus",
+        type: "過境鳥",
+        months: "3–5 月、8–10 月",
+        habitat: "河口、潮間帶",
+        location: "挖子尾、許厝港濕地",
+        role: "遷徙中繼站",
+        description: "中杓鷸擁有明顯向下彎曲的長嘴，擅長在泥灘地尋找蟹類及其他無脊椎動物。部分族群從北方繁殖地遷徙至東南亞與澳洲，臺灣是沿途可能利用的停留地。",
+        route: [
+            {name:"西伯利亞北部", lat:68, lng:145, kind:"breed"},
+            {name:"黃海沿岸", lat:36, lng:123, kind:"stop"},
+            {name:"北臺灣", lat:25.1, lng:121.3, kind:"stop"},
+            {name:"菲律賓", lat:12, lng:123, kind:"stop"},
+            {name:"澳洲北部", lat:-12.5, lng:131, kind:"winter"}
+        ]
+    },
+    {
+        name: "紅胸濱鷸",
+        english: "Red-necked Stint",
+        scientific: "Calidris ruficollis",
+        type: "過境鳥",
+        months: "4–5 月、8–10 月",
+        habitat: "潮間帶、沙洲、泥灘地",
+        location: "許厝港濕地、淡水河口",
+        role: "遷徙中繼站",
+        description: "紅胸濱鷸是體型嬌小的涉禽，繁殖季具有紅褐色頭頸羽毛。牠們能進行跨越數千公里的長距離遷徙，沿途高度依賴潮間帶濕地覓食與休息。",
+        route: [
+            {name:"西伯利亞東北部", lat:69, lng:165, kind:"breed"},
+            {name:"黃海沿岸", lat:36, lng:122, kind:"stop"},
+            {name:"北臺灣", lat:25.1, lng:121.3, kind:"stop"},
+            {name:"東南亞島嶼", lat:3, lng:119, kind:"stop"},
+            {name:"澳洲沿海", lat:-25, lng:145, kind:"winter"}
+        ]
+    },
+    {
+        name: "赤腹鷹",
+        english: "Chinese Sparrowhawk",
+        scientific: "Accipiter soloensis",
+        type: "過境鳥",
+        months: "4–5 月、9–10 月",
+        habitat: "山區、森林上空",
+        location: "北海岸、觀音山等山區",
+        role: "遷徙通道",
+        description: "赤腹鷹在東亞繁殖，秋季集體向南遷徙。部分族群經由臺灣，再跨越海域前往東南亞度冬，是臺灣秋季猛禽遷徙的重要物種之一。",
+        route: [
+            {name:"朝鮮半島與中國東部", lat:38, lng:124, kind:"breed"},
+            {name:"中國東南沿海", lat:28, lng:121, kind:"stop"},
+            {name:"北臺灣", lat:25.2, lng:121.5, kind:"stop"},
+            {name:"臺灣南部", lat:22, lng:120.75, kind:"stop"},
+            {name:"菲律賓", lat:13, lng:122, kind:"stop"},
+            {name:"印尼群島", lat:-3, lng:120, kind:"winter"}
+        ]
+    },
+    {
+        name: "家燕",
+        english: "Barn Swallow",
+        scientific: "Hirundo rustica",
+        type: "夏候鳥",
+        months: "春夏較常見",
+        habitat: "聚落、農田、開闊地",
+        location: "北臺灣城市與鄉村",
+        role: "繁殖地與遷徙停留",
+        description: "家燕具有修長的叉形尾巴，經常在空中捕捉昆蟲。臺灣部分族群在春夏繁殖，秋季向南移動，也有過境與度冬個體，遷徙習性並非完全一致。",
+        route: [
+            {name:"北臺灣繁殖地", lat:25.05, lng:121.5, kind:"breed"},
+            {name:"臺灣南部", lat:22.1, lng:120.7, kind:"stop"},
+            {name:"菲律賓", lat:14, lng:121, kind:"stop"},
+            {name:"東南亞群島", lat:2, lng:115, kind:"winter"}
+        ]
+    }
+];
+
+
+// ==========================================
+// 02. 初始化地圖
+// ==========================================
+
+const map = L.map("map", {
+    worldCopyJump: true
+}).setView([30, 125], 4);
+
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap contributors"
+    }
+).addTo(map);
+
+const routeLayer = L.layerGroup().addTo(map);
+
+let selectedBird = birds[0];
+let selectedFilter = "全部";
+let selectedSeason = "south";
+
+const colors = {
+    breed: "#d69b48",
+    stop: "#477eab",
+    winter: "#54866a"
+};
+
+const placeTypes = {
+    breed: "繁殖地",
+    stop: "遷徙停留地",
+    winter: "度冬地"
+};
+
+
+// ==========================================
+// 03. 產生候鳥清單
+// ==========================================
+
+function renderBirdList() {
+
+    const list = document.getElementById("bird-list");
+
+    list.innerHTML = "";
+
+    const filteredBirds = birds.filter(bird =>
+        selectedFilter === "全部" ||
+        bird.type === selectedFilter
+    );
+
+    filteredBirds.forEach(bird => {
+
+        const button = document.createElement("button");
+
+        button.className =
+            "bird-button" +
+            (selectedBird.name === bird.name ? " active" : "");
+
+        button.innerHTML = `
+            <strong>${bird.name}</strong>
+            <small>${bird.english}</small>
+            <small>${bird.type}</small>
+        `;
+
+        button.addEventListener("click", () => {
+            selectedBird = bird;
+            renderBirdList();
+            renderBirdInfo();
+            renderRoute();
+        });
+
+        list.appendChild(button);
+
+    });
+}
+
+
+// ==========================================
+// 04. 繪製遷徙路線
+// ==========================================
+
+function renderRoute() {
+
+    routeLayer.clearLayers();
+
+    const route = selectedSeason === "south"
+        ? [...selectedBird.route]
+        : [...selectedBird.route].reverse();
+
+    const coordinates = route.map(place => [
+        place.lat,
+        place.lng
+    ]);
+
+    // 遷徙路線
+    L.polyline(coordinates, {
+        color: "#376b53",
+        weight: 3,
+        opacity: 0.9,
+        dashArray: "8, 10",
+        lineJoin: "round"
+    }).addTo(routeLayer);
+
+    // 地點標記
+    route.forEach((place, index) => {
+
+        L.circleMarker([place.lat, place.lng], {
+            radius: 8,
+            fillColor: colors[place.kind],
+            color: "#ffffff",
+            weight: 2,
+            fillOpacity: 1
+        })
+        .bindPopup(`
+            <strong>${index + 1}. ${place.name}</strong>
+            <br>${placeTypes[place.kind]}
+            <br>${selectedBird.name}
+        `)
+        .bindTooltip(place.name, {
+            direction: "top",
+            offset: [0, -8]
+        })
+        .addTo(routeLayer);
+
+    });
+
+    // 遷徙方向箭頭
+    for (let i = 0; i < route.length - 1; i++) {
+
+        const start = route[i];
+        const end = route[i + 1];
+
+        const midpoint = [
+            (start.lat + end.lat) / 2,
+            (start.lng + end.lng) / 2
+        ];
+
+        const projectedStart = map.options.crs.project(
+            L.latLng(start.lat, start.lng)
+        );
+
+        const projectedEnd = map.options.crs.project(
+            L.latLng(end.lat, end.lng)
+        );
+
+        const angle = Math.atan2(
+            projectedEnd.x - projectedStart.x,
+            projectedEnd.y - projectedStart.y
+        ) * 180 / Math.PI;
+
+        const icon = L.divIcon({
+            className: "route-arrow",
+            html: `<div style="transform:rotate(${angle}deg)">↑</div>`,
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+        });
+
+        L.marker(midpoint, {
+            icon: icon,
+            interactive: false
+        }).addTo(routeLayer);
+    }
+
+    map.fitBounds(L.latLngBounds(coordinates), {
+        padding: [45, 45],
+        maxZoom: 6
+    });
+
+}
+
+
+// ==========================================
+// 05. 顯示候鳥介紹
+// ==========================================
+
+function renderBirdInfo() {
+
+    const bird = selectedBird;
+
+    const route = selectedSeason === "south"
+        ? [...bird.route]
+        : [...bird.route].reverse();
+
+    const routeHTML = route.map(place =>
+        `<span class="route-stop">${place.name}</span>`
+    ).join('<span class="arrow">→</span>');
+
+    document.getElementById("bird-info").innerHTML = `
+
+        <h2>${bird.name}</h2>
+
+        <div class="scientific">
+            ${bird.scientific}
+        </div>
+
+        <span class="tag">${bird.type}</span>
+
+        <p class="description">
+            ${bird.description}
+        </p>
+
+        <h3>
+            ${selectedSeason === "south"
+                ? "秋季南下路線"
+                : "春季北返路線"}
+        </h3>
+
+        <div class="route-flow">
+            ${routeHTML}
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-card">
+                <small>適合觀察的季節</small>
+                <strong>${bird.months}</strong>
+            </div>
+
+            <div class="info-card">
+                <small>主要棲息環境</small>
+                <strong>${bird.habitat}</strong>
+            </div>
+
+            <div class="info-card">
+                <small>臺灣在遷徙中的角色</small>
+                <strong>${bird.role}</strong>
+            </div>
+
+        </div>
+
+        <div class="info-card" style="margin-top:12px">
+            <small>北臺灣推薦觀察區域</small>
+            <strong>${bird.location}</strong>
+        </div>
+
+    `;
+}
+
+
+// ==========================================
+// 06. 候鳥分類篩選
+// ==========================================
+
+document.querySelectorAll(".filter").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        selectedFilter = button.dataset.filter;
+
+        document.querySelectorAll(".filter").forEach(item =>
+            item.classList.remove("active")
+        );
+
+        button.classList.add("active");
+
+        const filtered = birds.filter(bird =>
+            selectedFilter === "全部" ||
+            bird.type === selectedFilter
+        );
+
+        if (!filtered.includes(selectedBird)) {
+            selectedBird = filtered[0];
+        }
+
+        renderBirdList();
+        renderBirdInfo();
+        renderRoute();
+
+    });
+
+});
+
+
+// ==========================================
+// 07. 切換遷徙季節
+// ==========================================
+
+document.querySelectorAll(".season").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        selectedSeason = button.dataset.season;
+
+        document.querySelectorAll(".season").forEach(item =>
+            item.classList.remove("active")
+        );
+
+        button.classList.add("active");
+
+        renderRoute();
+        renderBirdInfo();
+
+    });
+
+});
+
+
+// ==========================================
+// 08. 啟動網頁
+// ==========================================
+
+renderBirdList();
+renderBirdInfo();
+renderRoute();
+
+</script>
+
+</body>
+</html>
